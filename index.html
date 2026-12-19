@@ -2,6 +2,10 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; script-src 'sha256-VhhS9gOwY4ZshSXJptEL3HmyZDsXLhyV4qipbio8wfs='; style-src 'unsafe-inline'; img-src data:; media-src blob:; connect-src https://ugokeru-codomo.github.io/ongaku-stop-share/">
+  <meta name="author" content="ちば先生 (@ugokeru_kodomo_lab)">
+  <link rel="canonical" href="https://ugokeru-codomo.github.io/ongaku-stop-share/">
+  <link rel="icon" href="data:,">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fff9ef">
   <meta name="description" content="音楽が鳴ったら動いて、止まったらピタッ。親子で遊べる音楽ストップゲーム。">
@@ -164,13 +168,41 @@
       .action { min-height: 50px; }
     }
     @media (prefers-reduced-motion: reduce) { .stage[data-state="dance"] .record { animation: none; } }
+
+    .author { margin-left:auto; font-size:.82rem; font-weight:850; line-height:1.5; letter-spacing:.04em;
+      color:var(--ink); white-space:nowrap; padding:.32em .85em; border-radius:99px; background:var(--lilac); }
+    .byline { display:flex; align-items:center; flex-wrap:wrap; justify-content:space-between;
+      margin:22px 0 0; padding:13px 0 0; border-top:1px solid #e4dbcd; color:#594e69; font-size:.78rem; gap:6px 12px; line-height:1.7; }
+    .byline a { color:#574285; font-weight:750; text-underline-offset:.22em; }
+    .official { max-width:28rem; margin:0 auto; padding-top:clamp(2rem,15vh,9rem); }
+    .official-card { margin-top:1.4rem; padding:clamp(1.2rem,5vw,2rem); background:#ffda77; border-radius:25px;
+      border:2px solid var(--ink); box-shadow:0 6px 0 var(--ink); }
+    .official-card h2 { margin:0; font-size:clamp(1.35rem,5.7vw,1.65rem); line-height:1.48; }
+    .official-card p { font-size:.95rem; line-height:1.75; margin:.85rem 0 1.35rem; font-weight:600; }
+    .official-card a { display:flex; justify-content:center; align-items:center; background:var(--ink); color:var(--paper);
+      min-height:54px; border-radius:15px; padding:.6rem; font-weight:800; text-decoration:none; text-align:center; }
+    @media (max-width:680px) {
+      .byline { justify-content:center; text-align:center; text-wrap:balance; }
+      .masthead { gap:8px; }
+      .author { font-size:.77rem; }
+    }
+    @media (max-width:365px) {
+      .author { padding:.25em .55em; font-size:.72rem; }
+      .masthead { gap:6px; }
+      .masthead-mark { width:30px; height:30px; border-radius:10px; font-size:20px; }
+      .masthead h1 { font-size:clamp(.86rem,4.65vw,1rem); }
+      .options span { padding:0 7px; font-size:.85rem; }
+      .setting-title { font-size:.85rem; }
+      .settings fieldset { gap:6px; }
+    }
   </style>
 </head>
 <body>
-  <main class="app">
+  <main class="app" id="official-game" hidden>
     <header class="masthead">
       <span class="masthead-mark" aria-hidden="true">♪</span>
       <h1>おんがくストップ！</h1>
+      <span class="author">ちば先生</span>
     </header>
 
     <section class="stage" id="stage" data-state="idle" aria-labelledby="headline">
@@ -200,7 +232,7 @@
 
       <div class="settings" id="settings">
         <button type="button" class="song-picker" id="song-picker" aria-haspopup="dialog">
-          <span>曲を選ぶ</span>
+          <span>曲を選ぶ</span><span aria-hidden="true" style="font-size:.8rem;color:#574285">全16曲　›</span>
         </button>
         <fieldset id="tempo" aria-labelledby="tempo-title">
           <span class="setting-title" id="tempo-title">テンポ</span>
@@ -219,7 +251,24 @@
       <a href="https://opentracks.com/help/articles/game_trpg/" target="_blank" rel="noopener noreferrer">OpenTracks音源の利用条件</a>
       ゲーム内でご利用ください。音源の抜き出しや、ゲーム外での素材利用は禁止です。
     </p>
+    <footer class="byline">
+      <a href="https://www.instagram.com/ugokeru_kodomo_lab/" target="_blank" rel="noopener noreferrer" aria-label="ちば先生のInstagram">@ugokeru_kodomo_lab</a>
+      <span>ゲーム本体の無断転載・再配布はご遠慮ください。</span>
+    </footer>
   </main>
+  <section id="official-link" class="app official" aria-label="公式ページのご案内">
+    <header class="masthead">
+      <span class="masthead-mark" aria-hidden="true">♪</span>
+      <h1>おんがくストップ！</h1>
+      <span class="author">ちば先生</span>
+    </header>
+    <div class="official-card">
+      <h2>公式ページで遊ぼう！</h2>
+      <p>保存したファイルやほかのサイトでは遊べません。下のボタンから開いてね。</p>
+      <noscript><p>遊ぶにはブラウザのJavaScriptをオンにしてください。</p></noscript>
+      <a href="https://ugokeru-codomo.github.io/ongaku-stop-share/" target="_blank" rel="noopener noreferrer" id="open-official">おんがくストップ！を開く　↗</a>
+    </div>
+  </section>
 
   <audio id="game-audio" preload="auto"></audio>
 
@@ -242,757 +291,6 @@
     </div>
   </template>
 
-  <script>
-    'use strict';
-
-    const stage = document.querySelector('#stage');
-    const headline = document.querySelector('#headline');
-    const directions = document.querySelector('#directions');
-    const action = document.querySelector('#action');
-    const actionLabel = document.querySelector('#action-label');
-    const actionIcon = document.querySelector('#action-icon');
-    const end = document.querySelector('#end');
-    const settings = document.querySelector('#settings');
-    const tempo = document.querySelector('#tempo');
-    const notice = document.querySelector('#notice');
-    const resumeSound = document.querySelector('#resume-sound');
-    const credit = document.querySelector('#credit');
-    const creditLink = credit.querySelector('a');
-    const audioTerms = document.querySelector('#audio-terms');
-    const songPicker = document.querySelector('#song-picker');
-    const songDialog = document.querySelector('#song-dialog');
-    const songDialogTitle = document.querySelector('#song-dialog-title');
-    const songList = document.querySelector('#song-list');
-    const songRow = document.querySelector('#song-row');
-    const previewNotice = document.querySelector('#preview-notice');
-    const gameAudio = document.querySelector('#game-audio');
-
-    const songs = new Map([
-      ['frog-piano', {
-        title: 'かえるのピアノ', label: 'かえるのピアノ', description: 'ぴょんぴょん弾むピアノ',
-        file: 'frog-piano.bin', archivedAudio: true, credit: 'こおろぎ／OpenTracks', source: 'https://opentracks.com/bgm/detail/568'
-      }],
-      ['cat-life', {
-        title: 'Cat life', label: 'Cat life', description: '気ままなお散歩に',
-        file: 'cat-life.bin', archivedAudio: true, credit: 'GT-K（@gtkcatlife）／OpenTracks', source: 'https://opentracks.com/bgm/detail/2551'
-      }],
-      ['cooking-time', {
-        title: 'わくわくクッキングタイム的なBGM', label: 'わくわくクッキング', description: '軽快に弾むピアノ',
-        file: 'cooking-time.bin', archivedAudio: true, credit: '鷹尾まさき／OpenTracks', source: 'https://opentracks.com/bgm/detail/4503'
-      }],
-      ['honwaka-puppu', {
-        title: 'ほんわかぷっぷー', label: 'ほんわかぷっぷー', description: 'のんびりした足取りに',
-        file: 'honwaka-puppu.bin', archivedAudio: true, credit: 'もっぴーさうんど／OpenTracks', source: 'https://opentracks.com/bgm/detail/1854'
-      }],
-      ['oikake-catch', {
-        title: '追いかけっこキャッハー', label: '追いかけっこキャッハー', description: '元気に踊る · BPM167',
-        file: 'oikake-catch.bin', archivedAudio: true, credit: '今川彰人オーケストラ／OpenTracks', source: 'https://opentracks.com/bgm/detail/6371'
-      }],
-      ['crazy-cooking', {
-        title: 'クレイジークッキング', label: 'クレイジークッキング', description: '軽快でコミカルな打楽器',
-        file: 'crazy-cooking.bin', archivedAudio: true, credit: '稿屋 隆／OpenTracks', source: 'https://opentracks.com/bgm/detail/95'
-      }],
-      ['footrace', {
-        title: 'かけっこ競争', label: 'かけっこ競争', description: '運動会のような曲 · BPM150',
-        file: 'footrace.bin', archivedAudio: true, credit: 'ハヤシユウ／OpenTracks', source: 'https://opentracks.com/bgm/detail/1272'
-      }],
-      ['comedy-chaos', {
-        title: 'どたばたハプニング！', label: 'どたばたハプニング！', description: 'にぎやかなドタバタ曲',
-        file: 'comedy-chaos.bin', archivedAudio: true, credit: 'MATSU／OpenTracks', source: 'https://opentracks.com/bgm/detail/4647'
-      }],
-      ['good-day', {
-        title: 'いい日になあれ', label: 'いい日になあれ', description: '歩く · ゆったりしたギター',
-        file: 'good-day.mp3', credit: '魔王魂／森田交一', source: 'https://maou.audio/bgm_acoustic27/'
-      }],
-      ['summer-wanko', {
-        title: 'サマータイムわんこ', label: 'サマータイムわんこ', description: '踊る · 明るいサンバ',
-        file: 'summer-wanko.mp3', credit: '魔王魂／森田交一', source: 'https://maou.audio/bgm_acoustic34/'
-      }],
-      ['run-run-run', {
-        title: 'RUN!RUN!RUN!', label: 'RUN!RUN!RUN!', description: '踊る · テンポの速い電子音',
-        file: 'run-run-run.mp3', credit: '魔王魂／森田交一', source: 'https://maou.audio/bgm_cyber16/'
-      }],
-      ['swing', {
-        title: 'Catchy Swing', label: 'スウィング', description: 'サックスとドラム',
-        file: 'catchy-swing.mp3', credit: 'Doge（CC0）', source: 'https://opengameart.org/content/catchy-swing'
-      }],
-      ['piano', {
-        title: 'Happy Clappy Loop', label: 'ハッピーピアノ', description: '明るいピアノ',
-        file: 'happy-clappy.mp3', credit: 'OwlishMedia（CC0）', source: 'https://opengameart.org/content/happy-clappy-loop'
-      }],
-      ['funk', {
-        title: 'Funky Menu Loop', label: 'ファンク', description: '弾むファンク',
-        file: 'funky-menu.mp3', credit: 'iamoneabe（CC0）', source: 'https://opengameart.org/content/funky-menu-loop'
-      }],
-      ['dance', {
-        title: 'Melodic EDM Loops', label: 'ダンス', description: 'ノリのいい電子音',
-        file: 'melodic-edm.mp3', credit: 'Fupi（CC0）', source: 'https://opengameart.org/content/melodic-edm-loops'
-      }],
-      ['original', {
-        title: 'ピコピコ', label: 'ピコピコ', description: 'ゲームのオリジナル音源'
-      }]
-    ]);
-    const decodedSongs = new Map();
-    const decodedSongLimit = 2;
-    const audioResumeTimeout = 3000;
-    const audioLoadTimeout = 7000;
-    const songPreference = 'music-stop-song';
-    const previewDuration = 10000;
-    const normalTempo = 114;
-    const audioSyncTolerance = .25;
-    const quietToneFrequency = 55;
-    const quietToneAmplitude = .0016;
-    // This browser-side key lets the app play its game assets without serving standalone MP3s.
-    const gameAudioKey = Uint8Array.of(88, 69, 86, 83, 53, 88, 195, 166, 19, 65, 108, 32, 20, 62, 65, 67, 166, 58, 103, 91, 227, 229, 86, 169, 163, 208, 10, 224, 12, 114, 98, 16);
-
-    const screens = {
-      idle: ['おどって\nピタッ！', '音が鳴ったら、好きに動こう。\n音が消えたら、その場でストップ！', 'はじめる'],
-      dance: ['うごいて！', '音楽にあわせて、好きに動こう。', '一時停止'],
-      freeze: ['ピタッ！', '音楽が鳴るまで、そのまま。', '一時停止'],
-      paused: ['おやすみ', 'つづけるを押すと、ゲームにもどるよ。', 'つづける'],
-      done: ['おしまい！', '音楽がおわったよ。', 'もういちど']
-    };
-
-    let state = 'idle';
-    let context;
-    let decoder;
-    let originalTrack;
-    let originalTempo;
-    let preview;
-    let preparedGame;
-    let currentGame;
-    let gameUrl;
-    let gameStartedAt;
-    let pausedPosition = 0;
-    let gameEndTimer;
-    let backgroundRecoveryTimer;
-    let backgroundRecoverySegment;
-    let screenFrame;
-    let selectedSongKey = 'swing';
-
-    try {
-      const savedSongKey = localStorage.getItem(songPreference);
-      if (songs.has(savedSongKey)) selectedSongKey = savedSongKey;
-    } catch {
-      // A blocked preference store still allows choosing a song for this session.
-    }
-
-    function updateSongSelection() {
-      const song = songs.get(selectedSongKey);
-      credit.hidden = settings.hidden || !song.source;
-      audioTerms.hidden = !song.archivedAudio;
-      if (song.source) {
-        creditLink.href = song.source;
-        creditLink.textContent = `${song.title} · ${song.credit}`;
-      }
-    }
-
-    function render(nextState) {
-      state = nextState;
-      const active = state === 'dance' || state === 'freeze';
-      const [title, hint, label] = screens[state];
-
-      stage.dataset.state = state;
-      headline.textContent = title;
-      directions.textContent = hint;
-      actionLabel.textContent = label;
-      actionIcon.dataset.icon = active ? 'pause' : 'play';
-      end.hidden = !active && state !== 'paused';
-      settings.hidden = active || state === 'paused';
-      updateSongSelection();
-    }
-
-    function audioDecoder() {
-      const OfflineEngine = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-      decoder ||= new OfflineEngine(1, 1, 44100);
-      return decoder;
-    }
-
-    function makeTrack(bpm) {
-      const sampleRate = 22050;
-      const beat = 60 / bpm;
-      const measures = [
-        { bass: 48, fifth: 55, melody: [72, 76, 79, null, 76, 79, 81, 79] },
-        { bass: 43, fifth: 50, melody: [74, 79, 83, null, 81, 79, 74, null] },
-        { bass: 45, fifth: 52, melody: [72, 76, 81, null, 84, 81, 76, 72] },
-        { bass: 41, fifth: 48, melody: [77, 76, 74, 72, 69, 72, 74, null] }
-      ];
-      const buffer = audioDecoder().createBuffer(1, Math.round(measures.length * 4 * beat * sampleRate), sampleRate);
-      const samples = buffer.getChannelData(0);
-      const twoPi = 2 * Math.PI;
-
-      function mix(start, duration, voice) {
-        const startSample = Math.round(start * sampleRate);
-        const length = Math.min(samples.length - startSample, Math.round(duration * sampleRate));
-        for (let index = 0; index < length; index += 1) {
-          const time = index / sampleRate;
-          const envelope = Math.min(1, time / 0.006, (length - index) / (sampleRate * 0.023));
-          samples[startSample + index] += envelope * voice(time);
-        }
-      }
-
-      function note(start, duration, pitch, volume, overtone) {
-        const angular = twoPi * 440 * 2 ** ((pitch - 69) / 12);
-        mix(start, duration, time => volume * Math.exp(-time * 3) *
-          (Math.sin(angular * time) + overtone * Math.sin(2 * angular * time)));
-      }
-
-      measures.forEach(({ bass, fifth, melody }, measure) => {
-        const bar = measure * 4 * beat;
-        melody.forEach((pitch, eighth) => {
-          if (pitch !== null) note(bar + eighth * beat / 2, beat * .43, pitch, .13, .27);
-        });
-        for (let step = 0; step < 4; step += 1) {
-          const start = bar + step * beat;
-          note(start, beat * .62, step === 2 ? fifth : bass, .14, .15);
-          mix(start, .14, time => .19 * Math.exp(-time * 25) *
-            Math.sin(twoPi * (51 * time + 3 * (1 - Math.exp(-time * 27)))));
-          mix(start + beat / 2, .065, time => .07 * Math.exp(-time * 55) * (2 * Math.random() - 1));
-          if (step % 2 === 1) {
-            mix(start, .12, time => .12 * Math.exp(-time * 31) *
-              (.8 * (2 * Math.random() - 1) + .2 * Math.sin(twoPi * 180 * time)));
-          }
-        }
-      });
-      return buffer;
-    }
-
-    function currentTempo() {
-      return Number(tempo.querySelector('input:checked').value);
-    }
-
-    async function enableAudio() {
-      if (!context || context.state === 'closed') {
-        const AudioEngine = window.AudioContext || window.webkitAudioContext;
-        context = new AudioEngine();
-        const audio = context;
-        audio.addEventListener('statechange', () => {
-          if (audio !== context || audio.state === 'running' || !preview?.playback) return;
-          stopPreview();
-          previewNotice.textContent = '音が中断しました。「試聴」を押すともう一度聴けます。';
-          previewNotice.hidden = false;
-        });
-      }
-      const audio = context;
-      if (audio.state === 'running') return;
-
-      let timeout;
-      try {
-        await Promise.race([
-          audio.resume(),
-          new Promise((_, reject) => {
-            timeout = setTimeout(() => reject(new Error('Audio did not resume')), audioResumeTimeout);
-          })
-        ]);
-        if (audio.state !== 'running') throw new Error('Audio is still paused');
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-
-    async function openGameAudio(bytes) {
-      // Each asset starts with a 12-byte IV and ends with an AES-GCM authentication tag.
-      const packed = new Uint8Array(bytes);
-      const key = await crypto.subtle.importKey('raw', gameAudioKey, 'AES-GCM', false, ['decrypt']);
-      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: packed.subarray(0, 12) }, key, packed.subarray(12));
-    }
-
-    async function readSong(song, cache) {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), audioLoadTimeout);
-      try {
-        const response = await fetch(`./${song.file}`, { cache, signal: controller.signal });
-        if (!response.ok || response.headers.get('content-type')?.includes('text/html')) {
-          throw new Error(`Could not load ${song.title}`);
-        }
-        const bytes = await response.arrayBuffer();
-        return await audioDecoder().decodeAudioData(song.archivedAudio ? await openGameAudio(bytes) : bytes);
-      } finally {
-        clearTimeout(timeout);
-      }
-    }
-
-    async function loadSong(song, bpm) {
-      if (!song.file) {
-        if (originalTempo !== bpm) {
-          originalTrack = makeTrack(bpm);
-          originalTempo = bpm;
-        }
-        return { buffer: originalTrack, rate: 1 };
-      }
-
-      let pending = decodedSongs.get(song.file);
-      if (pending) {
-        decodedSongs.delete(song.file);
-      } else {
-        pending = readSong(song, 'default').catch(() => readSong(song, 'reload')).catch(error => {
-          if (decodedSongs.get(song.file) === pending) decodedSongs.delete(song.file);
-          throw error;
-        });
-      }
-      decodedSongs.set(song.file, pending);
-      // Each decoded stereo track may take tens of megabytes on a phone.
-      if (decodedSongs.size > decodedSongLimit) decodedSongs.delete(decodedSongs.keys().next().value);
-      return { buffer: await pending, rate: bpm / normalTempo };
-    }
-
-    function playSample({ buffer, rate }, onEnded) {
-      const audio = context;
-      if (audio.state !== 'running') throw new Error('Audio is paused');
-      const source = audio.createBufferSource();
-      const gain = audio.createGain();
-      const now = audio.currentTime;
-      const stopAt = now + previewDuration / 1000;
-      const fade = .018;
-
-      source.buffer = buffer;
-      source.loop = true;
-      source.playbackRate.value = rate;
-      source.connect(gain).connect(audio.destination);
-      gain.gain.setValueAtTime(0, now);
-      gain.gain.linearRampToValueAtTime(.9, now + fade);
-      gain.gain.setValueAtTime(.9, stopAt - fade);
-      gain.gain.linearRampToValueAtTime(0, stopAt);
-      source.start(now);
-      source.stop(stopAt);
-      source.onended = () => {
-        source.disconnect();
-        gain.disconnect();
-        onEnded();
-      };
-      return { audio, source, gain, stopAt };
-    }
-
-    function stopAudio({ audio, source, gain, stopAt }) {
-      const now = audio.currentTime;
-      if (now < stopAt) {
-        if (audio.state === 'running') {
-          gain.gain.cancelScheduledValues(now);
-          gain.gain.setTargetAtTime(0, now, .004);
-          source.stop(Math.min(now + .018, stopAt));
-        } else {
-          source.disconnect();
-          source.stop(now);
-        }
-      }
-    }
-
-    function setPreviewLabel({ song, button }, text, playing) {
-      button.textContent = text;
-      button.setAttribute('aria-label', `${song.title}を${text}`);
-      button.setAttribute('aria-pressed', String(playing));
-    }
-
-    function stopPreview() {
-      if (!preview) return;
-
-      const request = preview;
-      preview = undefined;
-      if (request.playback) stopAudio(request.playback);
-      setPreviewLabel(request, '試聴', false);
-    }
-
-    async function previewSong(song, button) {
-      const sameSong = preview?.button === button;
-      stopPreview();
-      previewNotice.hidden = true;
-      if (sameSong) return;
-
-      const request = { song, button };
-      preview = request;
-      setPreviewLabel(request, '読み込み中…', true);
-      try {
-        await enableAudio();
-        const sample = await loadSong(song, currentTempo());
-        if (preview !== request || document.hidden || !songDialog.open) return;
-        await enableAudio();
-        if (preview !== request || document.hidden || !songDialog.open) return;
-
-        request.playback = playSample(sample, () => {
-          if (preview === request) stopPreview();
-        });
-        setPreviewLabel(request, '停止', true);
-      } catch {
-        if (preview !== request) return;
-        stopPreview();
-        previewNotice.textContent = '音が出ませんでした。もう一度「試聴」を押してください。';
-        previewNotice.hidden = false;
-      }
-    }
-
-    function makeGameAudio({ buffer, rate }) {
-      const { sampleRate, numberOfChannels } = buffer;
-      const musicFrames = Math.round(buffer.length / rate);
-      const segments = [];
-      let musicStart = 0;
-      let start = 0;
-
-      // Put the pauses inside a single playable track so they also work with the page in the background.
-      while (musicStart < musicFrames) {
-        const remaining = musicFrames - musicStart;
-        const danceFrames = Math.round(sampleRate * (4 + Math.random() * 5));
-        const firstDanceLimit = Math.max(1, Math.floor(musicFrames / 2));
-        const length = Math.min(danceFrames, musicStart === 0 ? firstDanceLimit : remaining);
-
-        segments.push({ start, length, musicStart });
-        musicStart += length;
-        start += length;
-        if (musicStart < musicFrames) start += Math.round(sampleRate * (2 + Math.random() * 2));
-      }
-
-      const headerSize = 44;
-      const bytesPerFrame = numberOfChannels * 2;
-      const data = new DataView(new ArrayBuffer(headerSize + start * bytesPerFrame));
-      function writeTag(offset, tag) {
-        for (let i = 0; i < tag.length; i += 1) data.setUint8(offset + i, tag.charCodeAt(i));
-      }
-      writeTag(0, 'RIFF');
-      data.setUint32(4, data.byteLength - 8, true);
-      writeTag(8, 'WAVE');
-      writeTag(12, 'fmt ');
-      data.setUint32(16, 16, true);
-      data.setUint16(20, 1, true);
-      data.setUint16(22, numberOfChannels, true);
-      data.setUint32(24, sampleRate, true);
-      data.setUint32(28, sampleRate * bytesPerFrame, true);
-      data.setUint16(32, bytesPerFrame, true);
-      data.setUint16(34, 16, true);
-      writeTag(36, 'data');
-      data.setUint32(40, data.byteLength - headerSize, true);
-
-      const channels = Array.from({ length: numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
-      const toneStep = 2 * Math.PI * quietToneFrequency / sampleRate;
-      let previousEnd = 0;
-      for (const segment of segments) {
-        // A very quiet low tone keeps the audio signal active through each stop cue.
-        for (let frame = previousEnd; frame < segment.start; frame += 1) {
-          const tone = Math.round(Math.sin(frame * toneStep) * quietToneAmplitude * 32767);
-          const offset = headerSize + frame * bytesPerFrame;
-          for (let channel = 0; channel < numberOfChannels; channel += 1) {
-            data.setInt16(offset + channel * 2, tone, true);
-          }
-        }
-        const fade = Math.max(1, Math.min(Math.round(sampleRate * .018), Math.floor(segment.length / 3)));
-        for (let frame = 0; frame < segment.length; frame += 1) {
-          const position = (segment.musicStart + frame) * rate;
-          const before = Math.min(Math.floor(position), buffer.length - 1);
-          const after = Math.min(before + 1, buffer.length - 1);
-          const progress = position - before;
-          const volume = .9 * Math.min(1, frame / fade, (segment.length - 1 - frame) / fade);
-          const offset = headerSize + (segment.start + frame) * bytesPerFrame;
-          for (let channel = 0; channel < numberOfChannels; channel += 1) {
-            const samples = channels[channel];
-            const value = (samples[before] + (samples[after] - samples[before]) * progress) * volume;
-            const clamped = Math.max(-1, Math.min(1, value));
-            data.setInt16(offset + channel * 2, Math.round(clamped * 32767), true);
-          }
-        }
-        previousEnd = segment.start + segment.length;
-      }
-      return { blob: new Blob([data], { type: 'audio/wav' }), segments, sampleRate, duration: start / sampleRate };
-    }
-
-    function prepareGame() {
-      const song = songs.get(selectedSongKey);
-      const request = {};
-      preparedGame = request;
-      request.promise = loadSong(song, currentTempo()).then(track => {
-        if (preparedGame === request) request.mix = makeGameAudio(track);
-      }).catch(() => {
-        if (preparedGame === request) preparedGame = undefined;
-      });
-      return request;
-    }
-
-    function elapsedGameTime() {
-      // A device may pause the media or suspend this tab while recording. Neither changes the game clock.
-      return Math.max(0, (Date.now() - gameStartedAt) / 1000);
-    }
-
-    function gamePosition() {
-      const elapsed = elapsedGameTime();
-      const mediaTime = gameAudio.currentTime;
-      return !gameAudio.paused && Math.abs(mediaTime - elapsed) <= audioSyncTolerance ? mediaTime : elapsed;
-    }
-
-    function updateGameScreen() {
-      if (gameStartedAt === undefined) return;
-
-      const position = gamePosition();
-      if (position >= currentGame.duration) {
-        finishGame();
-        return;
-      }
-      const frame = position * currentGame.sampleRate;
-      const isDancing = currentGame.segments.some(({ start, length }) => frame >= start && frame < start + length);
-      const phase = isDancing ? 'dance' : 'freeze';
-      if (state !== phase) render(phase);
-      if (!document.hidden) screenFrame = requestAnimationFrame(updateGameScreen);
-    }
-
-    function stopGameClock() {
-      gameStartedAt = undefined;
-      clearTimeout(gameEndTimer);
-      clearTimeout(backgroundRecoveryTimer);
-      backgroundRecoverySegment = undefined;
-      cancelAnimationFrame(screenFrame);
-    }
-
-    function scheduleGameEnd() {
-      const remaining = currentGame.duration - elapsedGameTime();
-      gameEndTimer = setTimeout(() => {
-        if (elapsedGameTime() >= currentGame.duration) finishGame();
-        else scheduleGameEnd();
-      }, Math.max(0, remaining + audioSyncTolerance) * 1000);
-    }
-
-    function releaseGame() {
-      stopGameClock();
-      currentGame = undefined;
-      pausedPosition = 0;
-      resumeSound.hidden = true;
-      gameAudio.pause();
-      gameAudio.removeAttribute('src');
-      gameAudio.load();
-      if (gameUrl) URL.revokeObjectURL(gameUrl);
-      gameUrl = undefined;
-      if ('mediaSession' in navigator) navigator.mediaSession.metadata = null;
-      setMediaPlaybackControls(false);
-    }
-
-    function finishGame() {
-      releaseGame();
-      notice.hidden = true;
-      render('done');
-      prepareGame();
-    }
-
-    function pauseGame() {
-      if (gameStartedAt === undefined) return;
-      pausedPosition = gamePosition();
-      if (pausedPosition >= currentGame.duration) {
-        finishGame();
-        return;
-      }
-      stopGameClock();
-      gameAudio.pause();
-      resumeSound.hidden = true;
-      notice.hidden = true;
-      render('paused');
-    }
-
-    function syncAudioPosition() {
-      const elapsed = elapsedGameTime();
-      if (elapsed >= currentGame.duration) {
-        finishGame();
-        return false;
-      }
-      if (Math.abs(gameAudio.currentTime - elapsed) > audioSyncTolerance) gameAudio.currentTime = elapsed;
-      return true;
-    }
-
-    function showSoundInterrupted() {
-      notice.textContent = '音が中断しました。ゲームは進んでいます。';
-      notice.hidden = false;
-      resumeSound.hidden = false;
-    }
-
-    async function recoverSound() {
-      const game = currentGame;
-      if (gameStartedAt === undefined || !gameAudio.paused || !syncAudioPosition()) return;
-      resumeSound.disabled = true;
-      try {
-        await gameAudio.play();
-      } catch {
-        if (currentGame === game && gameStartedAt !== undefined && !document.hidden) showSoundInterrupted();
-      } finally {
-        resumeSound.disabled = false;
-      }
-    }
-
-    function scheduleBackgroundRecovery() {
-      if (gameStartedAt === undefined || !gameAudio.paused || gameAudio.ended) return;
-
-      const elapsed = elapsedGameTime();
-      const { segments, sampleRate } = currentGame;
-      const frame = elapsed * sampleRate;
-      const nextSegment = segments.find(({ start, length }) => frame < start + length);
-      if (!nextSegment || nextSegment === backgroundRecoverySegment) return;
-
-      // Try once for this music segment if the device interrupted the player.
-      backgroundRecoverySegment = nextSegment;
-      const delay = Math.max(100, (nextSegment.start / sampleRate - elapsed) * 1000);
-      clearTimeout(backgroundRecoveryTimer);
-      backgroundRecoveryTimer = setTimeout(() => {
-        if (document.hidden) recoverSound();
-      }, delay);
-    }
-
-    function playFromMediaSession() {
-      if (state === 'paused' && !action.disabled) startOrResume();
-      else recoverSound();
-    }
-
-    function setMediaPlaybackControls(enabled) {
-      if (!('mediaSession' in navigator)) return;
-      try {
-        navigator.mediaSession.setActionHandler('pause', enabled ? pauseGame : null);
-        navigator.mediaSession.setActionHandler('play', enabled ? playFromMediaSession : null);
-      } catch {
-        // The in-game controls are available if a browser does not support system media controls.
-      }
-    }
-
-    async function startOrResume() {
-      const startingState = state;
-      const resuming = startingState === 'paused';
-      let request;
-      action.disabled = true;
-      songPicker.disabled = true;
-      tempo.disabled = true;
-      notice.hidden = true;
-
-      try {
-        if (!resuming) {
-          request = preparedGame || prepareGame();
-          if (!request.mix) {
-            actionLabel.textContent = '読み込み中…';
-            await request.promise;
-          }
-          if (!request.mix) throw new Error('Could not prepare the song');
-          currentGame = request.mix;
-          gameUrl = URL.createObjectURL(currentGame.blob);
-          gameAudio.src = gameUrl;
-          setMediaPlaybackControls(true);
-          if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
-            const song = songs.get(selectedSongKey);
-            navigator.mediaSession.metadata = new MediaMetadata({ title: song.title, artist: 'おんがくストップ！' });
-          }
-        } else {
-          gameAudio.currentTime = pausedPosition;
-        }
-
-        await gameAudio.play();
-        if (preparedGame === request) preparedGame = undefined;
-      } catch (error) {
-        if (state !== startingState) return;
-        if (!resuming) releaseGame();
-        const label = screens[state][2];
-        notice.textContent = error.name === 'NotAllowedError' && !resuming
-          ? `音の準備ができました。もう一度「${label}」を押してください。`
-          : `音が出ませんでした。もう一度「${label}」を押してください。`;
-        notice.hidden = false;
-      } finally {
-        action.disabled = false;
-        songPicker.disabled = false;
-        tempo.disabled = false;
-        actionLabel.textContent = screens[state][2];
-      }
-    }
-
-    gameAudio.addEventListener('playing', () => {
-      if (!currentGame || gameAudio.paused) return;
-      clearTimeout(backgroundRecoveryTimer);
-      if (gameStartedAt === undefined) {
-        gameStartedAt = Date.now() - gameAudio.currentTime * 1000;
-        scheduleGameEnd();
-      } else if (!syncAudioPosition()) {
-        return;
-      }
-      resumeSound.hidden = true;
-      notice.hidden = true;
-      cancelAnimationFrame(screenFrame);
-      updateGameScreen();
-    });
-
-    gameAudio.addEventListener('pause', () => {
-      if (gameStartedAt === undefined || !gameAudio.paused || gameAudio.ended) return;
-      if (document.hidden) scheduleBackgroundRecovery();
-      else showSoundInterrupted();
-    });
-
-    gameAudio.addEventListener('ended', () => {
-      if (currentGame && gameAudio.ended) finishGame();
-    });
-
-    action.addEventListener('click', () => {
-      if (state === 'dance' || state === 'freeze') {
-        pauseGame();
-      } else {
-        startOrResume();
-      }
-    });
-    resumeSound.addEventListener('click', recoverSound);
-
-    end.addEventListener('click', () => {
-      releaseGame();
-      notice.hidden = true;
-      render('idle');
-      prepareGame();
-      action.focus();
-    });
-
-    const songInputs = new Map();
-    for (const [key, song] of songs) {
-      const row = songRow.content.cloneNode(true);
-      const input = row.querySelector('input');
-      const button = row.querySelector('button');
-      input.value = key;
-      row.querySelector('.song-name').textContent = song.title;
-      row.querySelector('.song-type').textContent = song.description;
-      setPreviewLabel({ song, button }, '試聴', false);
-      button.addEventListener('click', () => previewSong(song, button));
-      songInputs.set(key, input);
-      songList.append(row);
-    }
-
-    songPicker.addEventListener('click', () => {
-      songInputs.get(selectedSongKey).checked = true;
-      previewNotice.hidden = true;
-      songDialog.showModal();
-      songDialogTitle.focus();
-      songList.scrollTop = 0;
-    });
-
-    function closeSongDialog() {
-      stopPreview();
-      songDialog.close();
-    }
-
-    document.querySelector('#close-songs').addEventListener('click', closeSongDialog);
-    songDialog.addEventListener('cancel', stopPreview);
-    document.querySelector('#choose-song').addEventListener('click', () => {
-      const nextSongKey = songList.querySelector('input:checked').value;
-      if (selectedSongKey !== nextSongKey) {
-        selectedSongKey = nextSongKey;
-        prepareGame();
-      }
-      try {
-        localStorage.setItem(songPreference, selectedSongKey);
-      } catch {
-        // The selected song remains available for this session.
-      }
-      notice.hidden = true;
-      updateSongSelection();
-      closeSongDialog();
-    });
-
-    tempo.addEventListener('change', prepareGame);
-
-    document.addEventListener('visibilitychange', () => {
-      cancelAnimationFrame(screenFrame);
-      if (document.hidden) {
-        stopPreview();
-        scheduleBackgroundRecovery();
-      } else if (gameStartedAt !== undefined && syncAudioPosition()) {
-        clearTimeout(backgroundRecoveryTimer);
-        updateGameScreen();
-        recoverSound();
-      }
-    });
-
-    render('idle');
-    prepareGame();
-  </script>
+  <script>(()=>{"use strict";const e=new URL("https://ugokeru-codomo.github.io/ongaku-stop-share/");if(window.self!==window.top||location.origin!==e.origin||location.pathname!==e.pathname&&location.pathname!==e.pathname+"index.html")return;document.getElementById("official-link").hidden=!0,document.getElementById("official-game").hidden=!1;const t=document.querySelector("#stage"),n=document.querySelector("#headline"),o=document.querySelector("#directions"),i=document.querySelector("#action"),a=document.querySelector("#action-label"),r=document.querySelector("#action-icon"),c=document.querySelector("#end"),d=document.querySelector("#settings"),s=document.querySelector("#tempo"),u=document.querySelector("#notice"),l=document.querySelector("#resume-sound"),m=document.querySelector("#credit"),h=m.querySelector("a"),p=document.querySelector("#audio-terms"),f=document.querySelector("#song-picker"),g=document.querySelector("#song-dialog"),y=document.querySelector("#song-dialog-title"),b=document.querySelector("#song-list"),w=document.querySelector("#song-row"),M=document.querySelector("#preview-notice"),v=document.querySelector("#game-audio"),k=new Map([["frog-piano",{title:"かえるのピアノ",label:"かえるのピアノ",description:"ぴょんぴょん弾むピアノ",file:"frog-piano.bin",archivedAudio:!0,credit:"こおろぎ／OpenTracks",source:"https://opentracks.com/bgm/detail/568"}],["cat-life",{title:"Cat life",label:"Cat life",description:"気ままなお散歩に",file:"cat-life.bin",archivedAudio:!0,credit:"GT-K（@gtkcatlife）／OpenTracks",source:"https://opentracks.com/bgm/detail/2551"}],["cooking-time",{title:"わくわくクッキングタイム的なBGM",label:"わくわくクッキング",description:"軽快に弾むピアノ",file:"cooking-time.bin",archivedAudio:!0,credit:"鷹尾まさき／OpenTracks",source:"https://opentracks.com/bgm/detail/4503"}],["honwaka-puppu",{title:"ほんわかぷっぷー",label:"ほんわかぷっぷー",description:"のんびりした足取りに",file:"honwaka-puppu.bin",archivedAudio:!0,credit:"もっぴーさうんど／OpenTracks",source:"https://opentracks.com/bgm/detail/1854"}],["oikake-catch",{title:"追いかけっこキャッハー",label:"追いかけっこキャッハー",description:"元気に踊る · BPM167",file:"oikake-catch.bin",archivedAudio:!0,credit:"今川彰人オーケストラ／OpenTracks",source:"https://opentracks.com/bgm/detail/6371"}],["crazy-cooking",{title:"クレイジークッキング",label:"クレイジークッキング",description:"軽快でコミカルな打楽器",file:"crazy-cooking.bin",archivedAudio:!0,credit:"稿屋 隆／OpenTracks",source:"https://opentracks.com/bgm/detail/95"}],["footrace",{title:"かけっこ競争",label:"かけっこ競争",description:"運動会のような曲 · BPM150",file:"footrace.bin",archivedAudio:!0,credit:"ハヤシユウ／OpenTracks",source:"https://opentracks.com/bgm/detail/1272"}],["comedy-chaos",{title:"どたばたハプニング！",label:"どたばたハプニング！",description:"にぎやかなドタバタ曲",file:"comedy-chaos.bin",archivedAudio:!0,credit:"MATSU／OpenTracks",source:"https://opentracks.com/bgm/detail/4647"}],["good-day",{title:"いい日になあれ",label:"いい日になあれ",description:"歩く · ゆったりしたギター",file:"good-day.mp3",credit:"魔王魂／森田交一",source:"https://maou.audio/bgm_acoustic27/"}],["summer-wanko",{title:"サマータイムわんこ",label:"サマータイムわんこ",description:"踊る · 明るいサンバ",file:"summer-wanko.mp3",credit:"魔王魂／森田交一",source:"https://maou.audio/bgm_acoustic34/"}],["run-run-run",{title:"RUN!RUN!RUN!",label:"RUN!RUN!RUN!",description:"踊る · テンポの速い電子音",file:"run-run-run.mp3",credit:"魔王魂／森田交一",source:"https://maou.audio/bgm_cyber16/"}],["swing",{title:"Catchy Swing",label:"スウィング",description:"サックスとドラム",file:"catchy-swing.mp3",credit:"Doge（CC0）",source:"https://opengameart.org/content/catchy-swing"}],["piano",{title:"Happy Clappy Loop",label:"ハッピーピアノ",description:"明るいピアノ",file:"happy-clappy.mp3",credit:"OwlishMedia（CC0）",source:"https://opengameart.org/content/happy-clappy-loop"}],["funk",{title:"Funky Menu Loop",label:"ファンク",description:"弾むファンク",file:"funky-menu.mp3",credit:"iamoneabe（CC0）",source:"https://opengameart.org/content/funky-menu-loop"}],["dance",{title:"Melodic EDM Loops",label:"ダンス",description:"ノリのいい電子音",file:"melodic-edm.mp3",credit:"Fupi（CC0）",source:"https://opengameart.org/content/melodic-edm-loops"}],["original",{title:"ピコピコ",label:"ピコピコ",description:"ゲームのオリジナル音源"}]]),S=new Map,A="music-stop-song",C=.25,T=Uint8Array.of(88,69,86,83,53,88,195,166,19,65,108,32,20,62,65,67,166,58,103,91,227,229,86,169,163,208,10,224,12,114,98,16),x={idle:["おどって\nピタッ！","音が鳴ったら、好きに動こう。\n音が消えたら、その場でストップ！","はじめる"],dance:["うごいて！","音楽にあわせて、好きに動こう。","一時停止"],freeze:["ピタッ！","音楽が鳴るまで、そのまま。","一時停止"],paused:["おやすみ","つづけるを押すと、ゲームにもどるよ。","つづける"],done:["おしまい！","音楽がおわったよ。","もういちど"]};let q,E,L,U,R,O,B,I,N,D,F,z,V,$="idle",P=0,G="swing";try{const e=localStorage.getItem(A);k.has(e)&&(G=e)}catch{}function H(){const e=k.get(G);m.hidden=d.hidden||!e.source,p.hidden=!e.archivedAudio,e.source&&(h.href=e.source,h.textContent=`${e.title} · ${e.credit}`)}function _(e){$=e;const i="dance"===$||"freeze"===$,[s,u,l]=x[$];t.dataset.state=$,n.textContent=s,o.textContent=u,a.textContent=l,r.dataset.icon=i?"pause":"play",c.hidden=!i&&"paused"!==$,d.hidden=i||"paused"===$,H()}function j(){const e=window.OfflineAudioContext||window.webkitOfflineAudioContext;return E||=new e(1,1,44100),E}function K(){return Number(s.querySelector("input:checked").value)}async function W(){if(!q||"closed"===q.state){const e=window.AudioContext||window.webkitAudioContext;q=new e;const t=q;t.addEventListener("statechange",()=>{t===q&&"running"!==t.state&&R?.playback&&(Y(),M.textContent="音が中断しました。「試聴」を押すともう一度聴けます。",M.hidden=!1)})}const e=q;if("running"===e.state)return;let t;try{if(await Promise.race([e.resume(),new Promise((e,n)=>{t=setTimeout(()=>n(new Error("Audio did not resume")),3e3)})]),"running"!==e.state)throw new Error("Audio is still paused")}finally{clearTimeout(t)}}async function J(t,n){const o=new AbortController,i=setTimeout(()=>o.abort(),7e3);try{const i=await fetch(new URL(t.file,e),{cache:n,signal:o.signal});if(!i.ok||i.headers.get("content-type")?.includes("text/html"))throw new Error(`Could not load ${t.title}`);const a=await i.arrayBuffer();return await j().decodeAudioData(t.archivedAudio?await async function(e){const t=new Uint8Array(e),n=await crypto.subtle.importKey("raw",T,"AES-GCM",!1,["decrypt"]);return crypto.subtle.decrypt({name:"AES-GCM",iv:t.subarray(0,12)},n,t.subarray(12))}(a):a)}finally{clearTimeout(i)}}async function Q(e,t){if(!e.file)return U!==t&&(L=function(e){const t=22050,n=60/e,o=[{bass:48,fifth:55,melody:[72,76,79,null,76,79,81,79]},{bass:43,fifth:50,melody:[74,79,83,null,81,79,74,null]},{bass:45,fifth:52,melody:[72,76,81,null,84,81,76,72]},{bass:41,fifth:48,melody:[77,76,74,72,69,72,74,null]}],i=j().createBuffer(1,Math.round(4*o.length*n*t),t),a=i.getChannelData(0),r=2*Math.PI;function c(e,n,o){const i=Math.round(e*t),r=Math.min(a.length-i,Math.round(n*t));for(let e=0;e<r;e+=1){const n=e/t,c=Math.min(1,n/.006,(r-e)/507.15);a[i+e]+=c*o(n)}}function d(e,t,n,o,i){const a=440*r*2**((n-69)/12);c(e,t,e=>o*Math.exp(3*-e)*(Math.sin(a*e)+i*Math.sin(2*a*e)))}return o.forEach(({bass:e,fifth:t,melody:o},i)=>{const a=4*i*n;o.forEach((e,t)=>{null!==e&&d(a+t*n/2,.43*n,e,.13,.27)});for(let o=0;o<4;o+=1){const i=a+o*n;d(i,.62*n,2===o?t:e,.14,.15),c(i,.14,e=>.19*Math.exp(25*-e)*Math.sin(r*(51*e+3*(1-Math.exp(27*-e))))),c(i+n/2,.065,e=>.07*Math.exp(55*-e)*(2*Math.random()-1)),o%2==1&&c(i,.12,e=>.12*Math.exp(31*-e)*(.8*(2*Math.random()-1)+.2*Math.sin(180*r*e)))}}),i}(t),U=t),{buffer:L,rate:1};let n=S.get(e.file);return n?S.delete(e.file):n=J(e,"default").catch(()=>J(e,"reload")).catch(t=>{throw S.get(e.file)===n&&S.delete(e.file),t}),S.set(e.file,n),S.size>2&&S.delete(S.keys().next().value),{buffer:await n,rate:t/114}}function X({song:e,button:t},n,o){t.textContent=n,t.setAttribute("aria-label",`${e.title}を${n}`),t.setAttribute("aria-pressed",String(o))}function Y(){if(!R)return;const e=R;R=void 0,e.playback&&function({audio:e,source:t,gain:n,stopAt:o}){const i=e.currentTime;i<o&&("running"===e.state?(n.gain.cancelScheduledValues(i),n.gain.setTargetAtTime(0,i,.004),t.stop(Math.min(i+.018,o))):(t.disconnect(),t.stop(i)))}(e.playback),X(e,"試聴",!1)}async function Z(e,t){const n=R?.button===t;if(Y(),M.hidden=!0,n)return;const o={song:e,button:t};R=o,X(o,"読み込み中…",!0);try{await W();const t=await Q(e,K());if(R!==o||document.hidden||!g.open)return;if(await W(),R!==o||document.hidden||!g.open)return;o.playback=function({buffer:e,rate:t},n){const o=q;if("running"!==o.state)throw new Error("Audio is paused");const i=o.createBufferSource(),a=o.createGain(),r=o.currentTime,c=r+10;return i.buffer=e,i.loop=!0,i.playbackRate.value=t,i.connect(a).connect(o.destination),a.gain.setValueAtTime(0,r),a.gain.linearRampToValueAtTime(.9,r+.018),a.gain.setValueAtTime(.9,c-.018),a.gain.linearRampToValueAtTime(0,c),i.start(r),i.stop(c),i.onended=()=>{i.disconnect(),a.disconnect(),n()},{audio:o,source:i,gain:a,stopAt:c}}(t,()=>{R===o&&Y()}),X(o,"停止",!0)}catch{if(R!==o)return;Y(),M.textContent="音が出ませんでした。もう一度「試聴」を押してください。",M.hidden=!1}}function ee(){const e=k.get(G),t={};return O=t,t.promise=Q(e,K()).then(e=>{O===t&&(t.mix=function({buffer:e,rate:t}){const{sampleRate:n,numberOfChannels:o}=e,i=Math.round(e.length/t),a=[];let r=0,c=0;for(;r<i;){const e=i-r,t=Math.round(n*(4+5*Math.random())),o=Math.max(1,Math.floor(i/2)),d=Math.min(t,0===r?o:e);a.push({start:c,length:d,musicStart:r}),r+=d,c+=d,r<i&&(c+=Math.round(n*(2+2*Math.random())))}const d=2*o,s=new DataView(new ArrayBuffer(44+c*d));function u(e,t){for(let n=0;n<t.length;n+=1)s.setUint8(e+n,t.charCodeAt(n))}u(0,"RIFF"),s.setUint32(4,s.byteLength-8,!0),u(8,"WAVE"),u(12,"fmt "),s.setUint32(16,16,!0),s.setUint16(20,1,!0),s.setUint16(22,o,!0),s.setUint32(24,n,!0),s.setUint32(28,n*d,!0),s.setUint16(32,d,!0),s.setUint16(34,16,!0),u(36,"data"),s.setUint32(40,s.byteLength-44,!0);const l=Array.from({length:o},(t,n)=>e.getChannelData(n)),m=2*Math.PI*55/n;let h=0;for(const i of a){for(let e=h;e<i.start;e+=1){const t=Math.round(.0016*Math.sin(e*m)*32767),n=44+e*d;for(let e=0;e<o;e+=1)s.setInt16(n+2*e,t,!0)}const a=Math.max(1,Math.min(Math.round(.018*n),Math.floor(i.length/3)));for(let n=0;n<i.length;n+=1){const r=(i.musicStart+n)*t,c=Math.min(Math.floor(r),e.length-1),u=Math.min(c+1,e.length-1),m=r-c,h=.9*Math.min(1,n/a,(i.length-1-n)/a),p=44+(i.start+n)*d;for(let e=0;e<o;e+=1){const t=l[e],n=(t[c]+(t[u]-t[c])*m)*h,o=Math.max(-1,Math.min(1,n));s.setInt16(p+2*e,Math.round(32767*o),!0)}}h=i.start+i.length}return{blob:new Blob([s],{type:"audio/wav"}),segments:a,sampleRate:n,duration:c/n}}(e))}).catch(()=>{O===t&&(O=void 0)}),t}function te(){return Math.max(0,(Date.now()-N)/1e3)}function ne(){const e=te(),t=v.currentTime;return!v.paused&&Math.abs(t-e)<=C?t:e}function oe(){if(void 0===N)return;const e=ne();if(e>=B.duration)return void ce();const t=e*B.sampleRate,n=B.segments.some(({start:e,length:n})=>t>=e&&t<e+n)?"dance":"freeze";$!==n&&_(n),document.hidden||(V=requestAnimationFrame(oe))}function ie(){N=void 0,clearTimeout(D),clearTimeout(F),z=void 0,cancelAnimationFrame(V)}function ae(){const e=B.duration-te();D=setTimeout(()=>{te()>=B.duration?ce():ae()},1e3*Math.max(0,e+C))}function re(){ie(),B=void 0,P=0,l.hidden=!0,v.pause(),v.removeAttribute("src"),v.load(),I&&URL.revokeObjectURL(I),I=void 0,"mediaSession"in navigator&&(navigator.mediaSession.metadata=null),pe(!1)}function ce(){re(),u.hidden=!0,_("done"),ee()}function de(){void 0!==N&&(P=ne(),P>=B.duration?ce():(ie(),v.pause(),l.hidden=!0,u.hidden=!0,_("paused")))}function se(){const e=te();return e>=B.duration?(ce(),!1):(Math.abs(v.currentTime-e)>C&&(v.currentTime=e),!0)}function ue(){u.textContent="音が中断しました。ゲームは進んでいます。",u.hidden=!1,l.hidden=!1}async function le(){const e=B;if(void 0!==N&&v.paused&&se()){l.disabled=!0;try{await v.play()}catch{B!==e||void 0===N||document.hidden||ue()}finally{l.disabled=!1}}}function me(){if(void 0===N||!v.paused||v.ended)return;const e=te(),{segments:t,sampleRate:n}=B,o=e*n,i=t.find(({start:e,length:t})=>o<e+t);if(!i||i===z)return;z=i;const a=Math.max(100,1e3*(i.start/n-e));clearTimeout(F),F=setTimeout(()=>{document.hidden&&le()},a)}function he(){"paused"!==$||i.disabled?le():fe()}function pe(e){if("mediaSession"in navigator)try{navigator.mediaSession.setActionHandler("pause",e?de:null),navigator.mediaSession.setActionHandler("play",e?he:null)}catch{}}async function fe(){const e=$,t="paused"===e;let n;i.disabled=!0,f.disabled=!0,s.disabled=!0,u.hidden=!0;try{if(t)v.currentTime=P;else{if(n=O||ee(),n.mix||(a.textContent="読み込み中…",await n.promise),!n.mix)throw new Error("Could not prepare the song");if(B=n.mix,I=URL.createObjectURL(B.blob),v.src=I,pe(!0),"mediaSession"in navigator&&"function"==typeof MediaMetadata){const e=k.get(G);navigator.mediaSession.metadata=new MediaMetadata({title:e.title,artist:"おんがくストップ！"})}}await v.play(),O===n&&(O=void 0)}catch(n){if($!==e)return;t||re();const o=x[$][2];u.textContent="NotAllowedError"!==n.name||t?`音が出ませんでした。もう一度「${o}」を押してください。`:`音の準備ができました。もう一度「${o}」を押してください。`,u.hidden=!1}finally{i.disabled=!1,f.disabled=!1,s.disabled=!1,a.textContent=x[$][2]}}v.addEventListener("playing",()=>{if(B&&!v.paused){if(clearTimeout(F),void 0===N)N=Date.now()-1e3*v.currentTime,ae();else if(!se())return;l.hidden=!0,u.hidden=!0,cancelAnimationFrame(V),oe()}}),v.addEventListener("pause",()=>{void 0!==N&&v.paused&&!v.ended&&(document.hidden?me():ue())}),v.addEventListener("ended",()=>{B&&v.ended&&ce()}),i.addEventListener("click",()=>{"dance"===$||"freeze"===$?de():fe()}),l.addEventListener("click",le),c.addEventListener("click",()=>{re(),u.hidden=!0,_("idle"),ee(),i.focus()});const ge=new Map;for(const[e,t]of k){const n=w.content.cloneNode(!0),o=n.querySelector("input"),i=n.querySelector("button");o.value=e,n.querySelector(".song-name").textContent=t.title,n.querySelector(".song-type").textContent=t.description,X({song:t,button:i},"試聴",!1),i.addEventListener("click",()=>Z(t,i)),ge.set(e,o),b.append(n)}function ye(){Y(),g.close()}f.addEventListener("click",()=>{ge.get(G).checked=!0,M.hidden=!0,g.showModal(),y.focus(),b.scrollTop=0}),document.querySelector("#close-songs").addEventListener("click",ye),g.addEventListener("cancel",Y),document.querySelector("#choose-song").addEventListener("click",()=>{const e=b.querySelector("input:checked").value;G!==e&&(G=e,ee());try{localStorage.setItem(A,G)}catch{}u.hidden=!0,H(),ye()}),s.addEventListener("change",ee),document.addEventListener("visibilitychange",()=>{cancelAnimationFrame(V),document.hidden?(Y(),me()):void 0!==N&&se()&&(clearTimeout(F),oe(),le())}),_("idle"),ee()})();</script>
 </body>
 </html>
